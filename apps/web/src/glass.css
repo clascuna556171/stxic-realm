@@ -14,43 +14,153 @@
 .settings-destinations>.glass-setting{margin:0;background:transparent;border:0;border-bottom:1px solid var(--realm-line);border-radius:var(--realm-radius-control, 8px)}
 .settings-destinations>.glass-setting:hover{background:var(--realm-raised)}
 
-/* Window material. Only paint changes: no positioning, dimensions or transforms.
-   Neutral, diffuse daylight is visible through the entire window, like frosted
-   glazing. The static wallpaper has no external assets or animation. */
+
+/* Window material, modelled on Apple's layered system materials: a tinted
+   desktop picture, a vibrant window, a floating sidebar and grouped content.
+   Only paint changes: no positioning, dimensions or transforms, so control
+   metrics, hit targets and the fixed navigation keep their geometry. */
 @media(forced-colors:none){
  html[data-glass=true]{
-  background-color:#2c2c2c;
-  background-image:radial-gradient(ellipse at 14% 8%,#bcbcbc99,transparent 55%),radial-gradient(ellipse at 84% 72%,#87878788,transparent 58%),radial-gradient(ellipse at 65% 0%,#d5d5d555,transparent 48%),linear-gradient(145deg,#5d5d5d,#2d2d2d 52%,#585858);
+  /* Desktop picture: soft colour fields derived from the active accent, so
+     each theme keeps its personality. Static, no assets, no animation. */
+  --glass-field-a:color-mix(in srgb,var(--realm-accent) 38%,#3a4f8f);
+  --glass-field-b:color-mix(in srgb,var(--realm-accent) 30%,#7b4a86);
+  --glass-field-c:color-mix(in srgb,var(--realm-accent) 30%,#2c7480);
+  --glass-desktop:color-mix(in srgb,var(--realm-bg) 82%,#1b2338);
+  /* Hairlines and specular rims, as on macOS and iOS materials. */
+  --glass-hairline:rgb(255 255 255 / .1);
+  --glass-rim:rgb(255 255 255 / .2);
+  --glass-rim-soft:rgb(255 255 255 / .06);
+  --glass-fill:rgb(255 255 255 / .06);
+  --glass-fill-hover:rgb(255 255 255 / .1);
+  --glass-fill-strong:rgb(255 255 255 / .16);
+  --glass-shadow:0 1px 1px rgb(0 0 0 / .08),0 12px 40px rgb(0 0 0 / .32);
+  --glass-float-shadow:0 1px 2px rgb(0 0 0 / .12),0 10px 30px rgb(0 0 0 / .28);
+  --realm-ui-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Segoe UI",sans-serif;
+  background-color:var(--glass-desktop);
+  background-image:
+   radial-gradient(60% 70% at 12% 10%,var(--glass-field-a),transparent 70%),
+   radial-gradient(55% 65% at 88% 85%,var(--glass-field-b),transparent 70%),
+   radial-gradient(45% 55% at 78% 8%,var(--glass-field-c),transparent 72%),
+   linear-gradient(160deg,color-mix(in srgb,var(--glass-desktop) 80%,#000),var(--glass-desktop));
   background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+ }
+ html[data-glass=true][data-theme=light]{
+  --glass-field-a:color-mix(in srgb,#9fb7ff 70%,var(--realm-accent));
+  --glass-field-b:color-mix(in srgb,#f1b8d8 75%,var(--realm-accent));
+  --glass-field-c:color-mix(in srgb,#a7e3e0 75%,var(--realm-accent));
+  --glass-desktop:#e7e9f0;
+  --glass-hairline:rgb(0 0 0 / .08);
+  --glass-rim:rgb(255 255 255 / .85);
+  --glass-rim-soft:rgb(255 255 255 / .4);
+  --glass-fill:rgb(0 0 0 / .035);
+  --glass-fill-hover:rgb(0 0 0 / .06);
+  --glass-fill-strong:rgb(0 0 0 / .08);
+  --glass-shadow:0 1px 1px rgb(0 0 0 / .04),0 12px 40px rgb(30 40 80 / .14);
+  --glass-float-shadow:0 1px 2px rgb(0 0 0 / .06),0 10px 30px rgb(30 40 80 / .12);
  }
  html[data-glass=true] body{background:transparent}
+
+ /* Window. Opaque-ish fallback first; the vibrant version follows below. */
  html[data-glass=true] :is(.workspace-page,.shell.community-shell){
-  --glass-edge:color-mix(in srgb,var(--realm-text) 18%,transparent);
-  --glass-highlight:color-mix(in srgb,var(--realm-text) 30%,transparent);
-  background:linear-gradient(125deg,color-mix(in srgb,var(--realm-bg) 74%,#9c9c9c),var(--realm-bg));
-  border-color:var(--glass-edge);
-  box-shadow:inset 0 1px 0 var(--glass-highlight),0 12px 40px #00000026;
+  background:color-mix(in srgb,var(--realm-bg) 92%,var(--glass-field-a));
+  border-color:var(--glass-hairline);
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft),0 0 0 .5px rgb(0 0 0 / .35),var(--glass-shadow);
  }
- /* Distinct opaque material when system transparency is reduced/unsupported. */
+ html[data-glass=true][data-theme=light] :is(.workspace-page,.shell.community-shell){box-shadow:inset 0 1px 0 var(--glass-rim),0 0 0 .5px rgb(0 0 0 / .12),var(--glass-shadow)}
  html[data-glass=true] .workspace-page>:is(.settings-content,.appearance-content,.appearance-theme-content,.social-content,.account-profile-content,.hall-studio-content,.room-content,.halls-content,.shared-hall-content,.dm-content),
  html[data-glass=true] .community-shell>.chat,
- html[data-glass=true] .community-rail>:is(section,.sidebar,.community-hall),
+ html[data-glass=true] .community-rail>:is(section,.sidebar,.community-hall){
+  background:color-mix(in srgb,var(--realm-surface) 94%,var(--glass-field-a));
+  border-color:var(--glass-hairline);
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft),0 0 0 .5px var(--glass-hairline);
+ }
  html[data-glass=true] :is(.workspace-page,.community-shell)>.workspace-nav{
-  background:linear-gradient(125deg,color-mix(in srgb,var(--realm-surface) 78%,#afafaf),var(--realm-surface));
-  box-shadow:inset 0 1px 0 var(--glass-highlight);
+  background:color-mix(in srgb,var(--realm-surface) 90%,var(--glass-field-a));
+  box-shadow:inset 0 1px 0 var(--glass-rim),inset 0 0 0 .5px var(--glass-hairline),var(--glass-float-shadow);
  }
  /* Existing chat styles use !important; override only their paint. */
  html[data-glass=true] .community-shell .chat-header{background:transparent!important}
- html[data-glass=true]:not([data-theme=light]) :is(.workspace-page,.shell.community-shell){--realm-muted:#ececec}
- /* Shape and illumination change, never control metrics or hit targets. */
+ html[data-glass=true]:not([data-theme=light]) :is(.workspace-page,.shell.community-shell){--realm-muted:color-mix(in srgb,var(--realm-text) 72%,transparent)}
+
+ /* Translucent fills and hairlines inside content, so cards, rows and
+    tiles pick up the material instead of sitting on it as grey slabs. */
+ html[data-glass=true] .workspace-page>:is(.settings-content,.appearance-content,.appearance-theme-content,.social-content,.account-profile-content,.hall-studio-content),
+ html[data-glass=true] .community-rail{
+  --realm-raised:var(--glass-fill-hover);
+  --realm-line:var(--glass-hairline);
+ }
+
+ /* Shape: continuous, generous corners like Apple windows and panels. */
  html[data-glass=true] .community-shell>.chat{border-radius:22px}
  html[data-glass=true] .community-rail>:is(section,.sidebar,.community-hall){border-radius:20px}
- html[data-glass=true] .community-shell .conversation .composer{border-radius:18px!important}
- html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page]{
-  background:color-mix(in srgb,var(--realm-text) 16%,var(--realm-surface));
+ html[data-glass=true] .community-shell .conversation .composer{border-radius:20px!important}
+ html[data-glass=true] .workspace-page>:is(.settings-content,.appearance-content,.appearance-theme-content,.social-content,.account-profile-content,.hall-studio-content,.room-content,.halls-content,.shared-hall-content,.dm-content){border-radius:22px}
+
+ /* Sidebar selection: a soft filled pill with a lit edge, not an inverted slab. */
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a{color:var(--realm-muted)}
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a:hover{background:var(--glass-fill-hover);color:var(--realm-text)}
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page],
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page]:hover,
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-more>summary:is([data-active=true]),
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-more[open]>summary{
+  background:var(--glass-fill-strong);
   color:var(--realm-text);
-  box-shadow:inset 0 1px 0 var(--glass-highlight),inset 0 0 0 1px var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft),inset 0 0 0 .5px var(--glass-hairline);
  }
+ html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page] svg{color:var(--realm-accent)}
+ html[data-glass=true][data-theme=light] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page] svg{color:var(--realm-text)}
+ html[data-glass=true] .workspace-page .workspace-nav>a[aria-label="Realm chat"]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 1px 3px rgb(0 0 0 / .25)}
+
+ /* Toolbar: the title sits on the window; actions become glass capsules. */
+ html[data-glass=true] .workspace-page>.workspace-header strong{font-size:15px;font-weight:600;letter-spacing:-.01em}
+ html[data-glass=true] .workspace-page>.workspace-header>a,
+ html[data-glass=true] .workspace-page>.workspace-header .admin-links a{
+  padding-inline:14px;border-radius:999px;
+  background:var(--glass-fill);
+  border:0;
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft),inset 0 0 0 .5px var(--glass-hairline);
+ }
+ html[data-glass=true] .workspace-page>.workspace-header>a:hover,
+ html[data-glass=true] .workspace-page>.workspace-header .admin-links a:hover{background:var(--glass-fill-hover)}
+
+ /* Grouped inset lists, as in System Settings: rows share one rounded
+    container separated by inset hairlines. */
+ html[data-glass=true] .settings-destinations{
+  background:var(--glass-fill);
+  border-radius:14px;
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft),inset 0 0 0 .5px var(--glass-hairline);
+  overflow:hidden;
+ }
+ html[data-glass=true] .settings-destinations>:is(a,.glass-setting){border-radius:0;border-bottom-color:var(--glass-hairline)}
+ html[data-glass=true] .settings-destinations>:is(a,.glass-setting):last-child{border-bottom-color:transparent}
+ html[data-glass=true] .settings-destinations>:is(a,.glass-setting):hover{background:var(--glass-fill)}
+ html[data-glass=true] .settings-content h2{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--realm-muted);padding-left:12px}
+
+ /* Cards and tiles: translucent fill with a lit top edge. */
+ html[data-glass=true] :is(.glass-setting,.color-theme-card):not(.settings-destinations>*){
+  background:var(--glass-fill);
+  border-color:var(--glass-hairline);
+  border-radius:14px;
+  box-shadow:inset 0 1px 0 var(--glass-rim-soft);
+ }
+ html[data-glass=true] .color-theme-card:hover{background:var(--glass-fill-hover)}
+
+ /* Switch in the Apple idiom: a filled track and a white, shadowed knob.
+    Track and knob keep their existing sizes. */
+ html[data-glass=true] .glass-switch-track{border-color:transparent;background:var(--glass-fill-strong);box-shadow:inset 0 0 0 .5px var(--glass-hairline)}
+ html[data-glass=true] .glass-switch-track>span{background:#fff;box-shadow:0 1px 1px rgb(0 0 0 / .12),0 2px 6px rgb(0 0 0 / .22),0 0 0 .5px rgb(0 0 0 / .06)}
+ html[data-glass=true] .glass-switch[aria-checked=true] .glass-switch-track{background:var(--realm-accent);border-color:transparent}
+ /* Neutral themes have near-white or near-black accents; use the system green. */
+ html[data-glass=true]:is([data-theme=light],[data-theme=ash],[data-theme=dark],[data-theme=onyx]) .glass-switch[aria-checked=true] .glass-switch-track{background:#30d158}
+ html[data-glass=true][data-theme=light] .glass-switch[aria-checked=true] .glass-switch-track{background:#34c759}
+ html[data-glass=true] .glass-switch[aria-checked=true] .glass-switch-track>span{background:#fff}
+ html[data-glass=true] .glass-switch-track,html[data-glass=true] .glass-switch-track>span{transition-duration:.25s}
+}
+@media(forced-colors:none) and (prefers-reduced-motion:reduce){
+ html[data-glass=true] .glass-switch-track,html[data-glass=true] .glass-switch-track>span{transition:none}
 }
 
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -60,46 +170,59 @@
      parent filters would re-anchor fixed navigation and break its layout. */
   html[data-glass=true] :is(.workspace-page,.shell.community-shell)::before{
    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-   background:color-mix(in srgb,var(--realm-bg) 32%,transparent);
-   -webkit-backdrop-filter:blur(36px) saturate(90%);
-   backdrop-filter:blur(36px) saturate(90%);
-   box-shadow:inset 0 1px 0 var(--glass-highlight),inset 0 -1px 0 #ffffff08;
+   background:color-mix(in srgb,var(--realm-bg) 48%,transparent);
+   -webkit-backdrop-filter:blur(60px) saturate(180%);
+   backdrop-filter:blur(60px) saturate(180%);
   }
+  html[data-glass=true][data-theme=light] :is(.workspace-page,.shell.community-shell)::before{background:color-mix(in srgb,var(--realm-bg) 62%,transparent)}
+  /* Content: a quieter, denser material for reading. */
   html[data-glass=true] .workspace-page>:is(.settings-content,.appearance-content,.appearance-theme-content,.social-content,.account-profile-content,.hall-studio-content,.room-content,.halls-content,.shared-hall-content,.dm-content),
   html[data-glass=true] .community-shell>.chat,
   html[data-glass=true] .community-rail>:is(section,.sidebar,.community-hall){
-   background:color-mix(in srgb,var(--realm-surface) 30%,transparent);
-   border-color:var(--glass-edge);
+   background:color-mix(in srgb,var(--realm-surface) 42%,transparent);
   }
+  html[data-glass=true][data-theme=light] .workspace-page>:is(.settings-content,.appearance-content,.appearance-theme-content,.social-content,.account-profile-content,.hall-studio-content,.room-content,.halls-content,.shared-hall-content,.dm-content),
+  html[data-glass=true][data-theme=light] .community-shell>.chat,
+  html[data-glass=true][data-theme=light] .community-rail>:is(section,.sidebar,.community-hall){background:color-mix(in srgb,var(--realm-surface) 58%,transparent)}
+  /* Sidebar: a floating sheet of glass with a specular rim. */
   html[data-glass=true] :is(.workspace-page,.community-shell)>.workspace-nav{
-   background:linear-gradient(135deg,#ffffff0d,transparent 60%),color-mix(in srgb,var(--realm-bg) 48%,transparent);
-   -webkit-backdrop-filter:blur(24px) saturate(110%);
-   backdrop-filter:blur(24px) saturate(110%);
+   background:
+    linear-gradient(160deg,rgb(255 255 255 / .1),transparent 38%),
+    color-mix(in srgb,var(--realm-surface) 34%,transparent);
+   -webkit-backdrop-filter:blur(40px) saturate(190%);
+   backdrop-filter:blur(40px) saturate(190%);
+  }
+  html[data-glass=true][data-theme=light] :is(.workspace-page,.community-shell)>.workspace-nav{
+   background:linear-gradient(160deg,rgb(255 255 255 / .7),transparent 45%),color-mix(in srgb,var(--realm-surface) 50%,transparent);
   }
   html[data-glass=true] .community-shell .conversation .composer,
   html[data-glass=true] .community-search,
   html[data-glass=true] .workspace-page :is(.appearance-grid,.room-layout,.hall-layout,.hall-workbench,.hall-toolbox,.shared-hall-sidebar,.appearance-preview,.room-inspector){
-   background:color-mix(in srgb,var(--realm-bg) 32%,transparent);
-   border-color:var(--glass-edge);
-   box-shadow:inset 0 1px 0 var(--glass-highlight);
+   background:var(--glass-fill);
+   border-color:var(--glass-hairline);
+   box-shadow:inset 0 1px 0 var(--glass-rim-soft);
   }
-  html[data-glass=true] .community-shell .conversation .composer{background:color-mix(in srgb,var(--realm-bg) 32%,transparent)!important}
-  html[data-glass=true][data-theme=light] :is(.workspace-page,.shell.community-shell)::before{background:color-mix(in srgb,var(--realm-bg) 80%,transparent)}
-  html[data-glass=true] .community-shell>.community-topbar,
-  html[data-glass=true] .workspace-page>.workspace-header{
-   background:linear-gradient(125deg,#ffffff0b,transparent),color-mix(in srgb,var(--realm-surface) 18%,transparent);
+  html[data-glass=true] .community-shell .conversation .composer{
+   background:color-mix(in srgb,var(--realm-surface) 40%,transparent)!important;
+   -webkit-backdrop-filter:blur(24px) saturate(180%);
+   backdrop-filter:blur(24px) saturate(180%);
+  }
+  html[data-glass=true] .community-shell>.community-topbar{
+   background:color-mix(in srgb,var(--realm-surface) 22%,transparent);
    border-radius:20px;
-   box-shadow:inset 0 1px 0 var(--glass-highlight);
+   box-shadow:inset 0 1px 0 var(--glass-rim-soft),inset 0 0 0 .5px var(--glass-hairline);
   }
-  html[data-glass=true] .community-shell .conversation .composer:focus-within{box-shadow:inset 0 1px 0 var(--glass-highlight),0 0 0 1px var(--realm-accent)!important}
-  /* Floating menus must remain readable above any transmitted background. */
+  html[data-glass=true] .community-shell .conversation .composer:focus-within{box-shadow:inset 0 1px 0 var(--glass-rim-soft),0 0 0 3px color-mix(in srgb,var(--realm-accent) 45%,transparent)!important}
+  /* Menus and popovers: the thickest material, so text stays readable above
+     anything transmitted through it. */
   html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-more>nav,
   html[data-glass=true] .community-account>div{
-   background:color-mix(in srgb,var(--realm-surface) 88%,transparent);
-   -webkit-backdrop-filter:blur(24px);
-   backdrop-filter:blur(24px);
+   background:color-mix(in srgb,var(--realm-surface) 78%,transparent);
+   border-color:var(--glass-hairline);
+   border-radius:14px;
+   box-shadow:inset 0 1px 0 var(--glass-rim-soft),0 0 0 .5px rgb(0 0 0 / .2),0 18px 50px rgb(0 0 0 / .35);
+   -webkit-backdrop-filter:blur(40px) saturate(180%);
+   backdrop-filter:blur(40px) saturate(180%);
   }
  }
 }
-
-
