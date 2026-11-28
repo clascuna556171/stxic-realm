@@ -112,6 +112,7 @@
  }
  html[data-glass=true] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page] svg{color:var(--realm-accent)}
  html[data-glass=true][data-theme=light] :is(.workspace-page,.community-shell) .workspace-nav nav a[aria-current=page] svg{color:var(--realm-text)}
+ html[data-glass=true][data-theme=light] :is(.workspace-page,.community-shell) :is(button,a,input,select,textarea,summary):focus-visible{outline-color:var(--realm-text)}
  html[data-glass=true] .workspace-page .workspace-nav>a[aria-label="Realm chat"]{box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 1px 3px rgb(0 0 0 / .25)}
 
  /* Toolbar: the title sits on the window; actions become glass capsules. */
