@@ -237,18 +237,24 @@ export function getActiveTheme(): string {
 export function applyTheme(themeId: string) {
   const theme = THEMES.find(t => t.id === themeId) || THEMES.find(t => t.id === 'ash')!
   const root = document.documentElement
-  root.setAttribute('data-theme', theme.id)
-  root.style.colorScheme = theme.colorScheme
-  Object.entries(theme.variables).forEach(([k, v]) => {
-    root.style.setProperty(k, v)
-  })
-  if (theme.category === 'default') {
-    try {
-      const userAppearance = readAppearance()
-      if (userAppearance?.accent && accents[userAppearance.accent]) {
-        root.style.setProperty('--realm-accent', accents[userAppearance.accent])
-      }
-    } catch {}
+  root.dataset.themeSwitching = 'true'
+  try {
+    root.setAttribute('data-theme', theme.id)
+    root.style.colorScheme = theme.colorScheme
+    Object.entries(theme.variables).forEach(([k, v]) => {
+      root.style.setProperty(k, v)
+    })
+    if (theme.category === 'default') {
+      try {
+        const userAppearance = readAppearance()
+        if (userAppearance?.accent && accents[userAppearance.accent]) {
+          root.style.setProperty('--realm-accent', accents[userAppearance.accent])
+        }
+      } catch {}
+    }
+    void root.offsetHeight
+  } finally {
+    delete root.dataset.themeSwitching
   }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme.id)

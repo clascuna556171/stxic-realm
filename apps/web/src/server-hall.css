@@ -27,7 +27,7 @@
 .hall-ambience svg { width: 15px; height: 15px; }
 .hall-ambience > span { background: var(--realm-surface); color: var(--realm-text); padding: 4px 5px; border-radius: 3px; }
 .hall-ambience[aria-pressed=false] > span { background: var(--realm-raised); color: var(--realm-muted); }
-.hall-scene { position: relative; aspect-ratio: 3/2; background: var(--realm-bg); isolation: isolate; overflow: hidden; border-block: 1px solid var(--realm-line); }
+.hall-scene { position: relative; aspect-ratio: 3/2; background: var(--realm-bg); isolation: isolate; overflow: hidden; border-block: 1px solid var(--realm-line); container-type: inline-size; }
 .hall-pixel-canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .hall-scene > .hall-pixel-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hall-firelight { position: absolute; inset: 0; background: radial-gradient(ellipse at 81% 74%,#ffc2710d,transparent 45%); pointer-events: none; }
@@ -39,12 +39,12 @@
 .entrance-0 { left: 15%; } .entrance-1 { left: 40%; } .entrance-2 { left: 65%; }
 .entrance-outline { position: absolute; inset: 0 18% 6%; border: 1px solid transparent; border-radius: 42% 42% 2px 2px; transition: background .2s,border-color .2s; pointer-events: none; }
 .hall-entrance:is(:hover,:focus-visible) .entrance-outline, .hall-entrance[aria-pressed=true] .entrance-outline { border-color: #caecd580; background: #b7dfd00b; }
-.entrance-name { position: relative; display: flex; align-items: center; gap: 7px; width: 100%; padding: 8px; background: #17212cf5; border: 1px solid #526477; border-radius: 3px; text-align: left; box-shadow: 0 4px 10px #10172144; transition: translate .18s; }
+.entrance-name { position: relative; display: flex; align-items: center; gap: 7px; width: 100%; padding: 8px; overflow: hidden; background: #17212cf5; border: 1px solid #526477; border-radius: 3px; text-align: left; box-shadow: 0 4px 10px #10172144; transition: translate .18s; }
 .hall-entrance:hover .entrance-name { translate: 0 -2px; }
 .hall-entrance[aria-pressed=true] .entrance-name { border-color: #a6d8bc; }
-.entrance-name > span { min-width: 0; }
+.entrance-name > span { min-width: 0; flex: 1; }
 .entrance-name strong { display: block; color: #e5edf4; font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.entrance-name small { display: block; color: #adbfcc; font-size: 8px; margin-top: 5px; white-space: nowrap; }
+.entrance-name small { display: block; color: #adbfcc; font-size: 8px; margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .server-crest { width: 27px; height: 33px; flex-shrink: 0; color: #c7b187; }
 .server-crest.grove { color: #a3cbb3; } .server-crest.ember { color: #d5af85; } .server-crest.moon { color: #a9bedb; }
 .entrance-name .server-crest { width: 20px; height: 25px; }
@@ -123,7 +123,7 @@
 @media(max-width:980px) { .hall-layout { grid-template-columns:1fr; } .hall-directory { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; padding:22px; } .hall-directory-heading,.hall-search { grid-column:1; } .hall-server-list { grid-column:1;grid-row:3/5;max-height:240px;margin:0; } .hall-selected { grid-column:2;grid-row:1/5;margin:0;padding:0 0 0 24px;border-top:0;border-left:1px solid var(--realm-line); } .hall-directory-foot { grid-column:1/-1;margin-top:18px;padding-bottom:0; } .hall-directory-foot br { display:none; } .hall-world-bottom > span { display:flex; } .hall-world-bottom { justify-content:space-between; } .entrance-name .server-crest { display:block; } }
 @media(max-width:650px) {
  .halls-content { padding:24px 16px 32px; } .hall-introduction { flex-direction:column;align-items:start;gap:18px;margin-bottom:24px; } .hall-introduction h1 { font-size:39px; } .hall-intro-actions { width:100%; } .hall-intro-actions a { flex:1;min-height:44px;font-size:11px;padding:10px 12px; } .hall-preview-note { font-size:10px; } .hall-world-top { gap:3px; } .hall-world-top > span { max-width:100%; } .hall-scene-tools { width:100%;justify-content:space-between;gap:12px; } .hall-scene-tools > a { font-size:10px;min-height:30px; } .hall-ambience { font-size:9px; } .hall-ambience svg { display:none; }
- .hall-entrance { top:12%;height:39%;width:25%; } .entrance-0 { left:10%; } .entrance-1 { left:37.5%; } .entrance-2 { left:65%; } .entrance-name { padding:6px 4px;min-height:35px; } .entrance-name .server-crest { display:none; } .entrance-name strong { font-size:8px; } .entrance-name small { font-size:6px;margin-top:4px; } .hall-traveler { bottom:24%; } .hall-traveler > span { font-size:7px; } .hall-location { left:9px;bottom:8px;padding:4px 6px;font-size:7px; } .hall-location svg { display:none; } .hall-scene-pagination { right:6px;bottom:6px;gap:4px;font-size:8px; } .hall-scene-pagination button { width:26px;height:26px; } .hall-scene:has(.hall-scene-pagination) .hall-location { display:none; }
+ .hall-entrance { top:12%;height:39%;width:26%; } .entrance-0 { left:7%; } .entrance-1 { left:37%; } .entrance-2 { left:67%; } .entrance-name { padding:6px 5px;min-height:35px; } .entrance-name .server-crest { display:none; } .entrance-name strong { font-size:8px; } .entrance-name small { font-size:6px;margin-top:4px; } .hall-traveler { bottom:24%; } .hall-traveler > span { font-size:7px; } .hall-location { left:9px;bottom:8px;padding:4px 6px;font-size:7px; } .hall-location svg { display:none; } .hall-scene-pagination { right:6px;bottom:6px;gap:4px;font-size:8px; } .hall-scene-pagination button { width:26px;height:26px; } .hall-scene:has(.hall-scene-pagination) .hall-location { display:none; }
  .hall-world-bottom { padding:10px 12px;min-height:40px; } .hall-world-bottom > span { display:none; } .hall-world-bottom > a { margin-left:auto;font-size:9px; } .hall-directory { display:flex;gap:0;padding:20px 16px 0; } .hall-directory-heading { margin-bottom:16px; } .hall-server-list { max-height:260px;margin-bottom:16px; } .hall-selected { padding:18px 0 0;border-left:0;border-top:1px solid var(--realm-line); } .hall-selected h3 { font-size:17px; } .hall-directory-foot { margin:0;padding:15px 0; } .hall-directory-foot p { font-size:10px; } .hall-channel-preview { font-size:11px; } .hall-enter { font-size:13px;min-height:46px; } .hall-search input { font-size:12px;min-height:44px; } .hall-wayfinding { flex-direction:column;gap:12px;padding-top:20px; } .hall-wayfinding > a { max-width:none; } .hall-management > summary > span { display:block;margin:8px 0 0 16px;line-height:1.8; } .hall-scene-message { padding:14px;gap:7px; } .hall-scene-message strong { font-size:13px; } .hall-scene-message span { font-size:9px; } .hall-preview-invitation h2 { font-size:18px;line-height:1.6; }
 }
 @media(prefers-reduced-motion:reduce) { .hall-embers { display:none; } .hall-firelight { animation:none!important; } .hall-traveler,.entrance-name,.entrance-outline { transition:none!important; } }
@@ -252,3 +252,17 @@
 .halls-page.viewport-world { overflow: clip; }
 .halls-page.viewport-world .halls-content { overflow: clip; }
 @media(max-height:700px) { .halls-page.viewport-world .halls-content { overflow-y: auto; overflow-x: hidden; } }
+@container (max-width: 520px) {
+ .hall-entrance { width: 28%; }
+ .entrance-0 { left: 4%; }
+ .entrance-1 { left: 36%; }
+ .entrance-2 { left: 68%; }
+ .entrance-name { padding: 5px 6px; gap: 4px; }
+ .entrance-name .server-crest { display: none; }
+ .entrance-name strong { font-size: 9px; }
+ .entrance-name small { font-size: 7px; margin-top: 2px; }
+}
+@container (max-width: 340px) {
+ .entrance-name { padding: 4px 5px; justify-content: center; text-align: center; }
+ .entrance-name small { display: none; }
+}
