@@ -37,16 +37,33 @@ test('blink and resting close the visible irises without losing headgear',()=>{
  }
 })
 
-test('all character combinations have valid, bounded pixel art', () => {
- for (const hairStyle of hairStyles) for (const accessory of accessories) for (const outfit of Object.keys(outfits)) for (const skin of skins) for (const hair of hairs) for(const eyes of Object.keys(eyeColors)) {
-  const a={ ...defaults, hairStyle, accessory, outfit, skin, hair, eyes }
-  const pixels=['down','up','left','right'].flatMap(d=>[characterPixels(a,d),characterPixels(a,d,1),characterPixels(a,d,2),seatedCharacterPixels(a,d),restingCharacterPixels(a,d),idleCharacterPixels(a,d,0),idleCharacterPixels(a,d,3)]).flat()
-  assert.ok(pixels.length > 30)
-  for (const {x,y,w,h,color} of pixels) {
-   assert.ok(x >= 0 && y >= 0 && x+w <= CHARACTER_WIDTH && y+h <= CHARACTER_HEIGHT)
-   assert.ok([x,y,w,h].every(Number.isInteger))
-   assert.ok(w > 0 && h > 0 && /^#[0-9a-f]{6}$/i.test(color))
+const hexColor = /^#[0-9a-f]{6}$/i
+function assertValidArt(a) {
+ for (const d of ['down','up','left','right']) {
+  for (const frame of [characterPixels(a,d),characterPixels(a,d,1),characterPixels(a,d,2),seatedCharacterPixels(a,d),restingCharacterPixels(a,d),idleCharacterPixels(a,d,0),idleCharacterPixels(a,d,3)]) {
+   assert.ok(frame.length > 30)
+   for (const {x,y,w,h,color} of frame) {
+    assert.ok(x >= 0 && y >= 0 && x+w <= CHARACTER_WIDTH && y+h <= CHARACTER_HEIGHT)
+    assert.ok(Number.isInteger(x) && Number.isInteger(y) && Number.isInteger(w) && Number.isInteger(h))
+    assert.ok(w > 0 && h > 0 && hexColor.test(color))
+   }
   }
+ }
+}
+
+test('all character combinations have valid, bounded pixel art', () => {
+ if (process.env.REALM_FULL_ART_MATRIX === '1') {
+  for (const hairStyle of hairStyles) for (const accessory of accessories) for (const outfit of Object.keys(outfits)) for (const skin of skins) for (const hair of hairs) for (const eyes of Object.keys(eyeColors)) {
+   assertValidArt({ ...defaults, hairStyle, accessory, outfit, skin, hair, eyes })
+  }
+  return
+ }
+ // Geometry depends on hairStyle x accessory x outfit; palette ramps depend on skin x hair x eyes.
+ for (const hairStyle of hairStyles) for (const accessory of accessories) for (const outfit of Object.keys(outfits)) {
+  assertValidArt({ ...defaults, hairStyle, accessory, outfit })
+ }
+ for (const skin of skins) for (const hair of hairs) for (const eyes of Object.keys(eyeColors)) {
+  assertValidArt({ ...defaults, skin, hair, eyes })
  }
 })
 
