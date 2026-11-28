@@ -92,7 +92,7 @@ async function contextFor(name,brokenRenderer=false) {
     }
     return reply(data)
    }
-   const table=url.pathname.split('/').pop();assert.ok(['spaces','channels','homes','profiles','profile_appearances','user_blocks','account_portraits','direct_conversations','space_members'].includes(table),`Unhandled fixture table ${table}`)
+   const table=url.pathname.split('/').pop();assert.ok(['spaces','channels','homes','profiles','profile_appearances','user_blocks','account_portraits','direct_conversations','space_members','friendships'].includes(table),`Unhandled fixture table ${table}`)
    const values=[],filters=[]
    for(const [column,value] of url.searchParams)if(value.startsWith('eq.')){assert.match(column,/^[a-z_]+$/);values.push(value.slice(3));filters.push(`"${column}"=$${values.length}`)}
    const rows=await asUser(user.id,()=>db.query(`select * from public."${table}"${filters.length?' where '+filters.join(' and '):''}`,values).then(r=>r.rows))

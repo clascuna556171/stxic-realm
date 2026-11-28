@@ -696,7 +696,7 @@ export function MessageThread({kind,id,title,channelName,topic,readOnly=false,vi
 
  useEffect(()=>{let active=true;void publicIdentities(client!,messages.flatMap(m=>m.author_id?[m.author_id]:[])).then(rows=>{if(active)setPeople(rows)}).catch(()=>{});return()=>{active=false}},[messages])
 
- useLayoutEffect(()=>{const el=thread.current;if(!el||!visible)return;if(searchQuery.trim()||pinsOnly)el.scrollTop=0;else if(prepend.current!==null){el.scrollTop+=el.scrollHeight-prepend.current;prepend.current=null}else if(atBottom.current)el.scrollTop=el.scrollHeight},[messages,visible,searchQuery,pinsOnly])
+ useLayoutEffect(()=>{const el=thread.current;if(!el||!visible)return;if(searchQuery.trim()||pinsOnly)el.scrollTop=0;else if(prepend.current!==null){el.scrollTop+=el.scrollHeight-prepend.current;prepend.current=null}else if(atBottom.current)el.scrollTop=el.scrollHeight},[messages,visible,searchQuery,pinsOnly,end,status])
 
  useEffect(()=>{
   const root=thread.current;if(!root||denied||!visible)return
@@ -793,7 +793,7 @@ export function MessageThread({kind,id,title,channelName,topic,readOnly=false,vi
    </div>
    {error&&<p className="error" role="alert">{error}</p>}
    {report&&<ReportForm kind={kind} stream={id} message={report.id} onClose={()=>setReport(null)} onReported={()=>{setReport(null);void syncRef.current()}}/>}
-   <section ref={thread} className="dm-thread" aria-label={title} onScroll={e=>{const el=e.currentTarget;atBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<80}}>
+   <section ref={thread} className="dm-thread" aria-label={title} onScroll={e=>{if(!visible)return;const el=e.currentTarget;if(!el.clientHeight)return;atBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<80}}>
     {!end&&messages.length>0&&<button className="load-earlier" disabled={older} onClick={()=>void earlier()}>{older?'Loading earlier messages…':'Load earlier messages'}</button>}
     {kind==='channel'&&end&&!query&&!pinsOnly&&(
      <div className="channel-start-welcome">

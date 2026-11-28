@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { BannerShroudId } from './profile-model'
 
@@ -17,6 +17,8 @@ export const FullScreenShroud = memo(function FullScreenShroud({
 }: FullScreenShroudProps) {
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(false)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
 
   useEffect(() => {
     setMounted(true)
@@ -37,11 +39,11 @@ export const FullScreenShroud = memo(function FullScreenShroud({
 
     const timer = setTimeout(() => {
       setVisible(false)
-      onComplete?.()
+      onCompleteRef.current?.()
     }, prefersReducedMotion ? 150 : durationMs)
 
     return () => clearTimeout(timer)
-  }, [active, shroud, durationMs, onComplete])
+  }, [active, shroud, durationMs])
 
   if (!mounted || !visible || !shroud || shroud === 'none' || typeof document === 'undefined') {
     return null
