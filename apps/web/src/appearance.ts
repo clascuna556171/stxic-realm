@@ -18,4 +18,10 @@ export function parseAppearance(raw: string | null): Appearance {
 let accountAppearance: Appearance | null = null
 export function setAccountAppearance(value: Appearance | null) { accountAppearance = value ? { ...value } : null }
 export function readAppearance(): Appearance { if(accountAppearance) return { ...accountAppearance }; try { return parseAppearance(localStorage.getItem(APPEARANCE_KEY)) } catch { return { ...defaults } } }
-export function applyAppearance(value: Appearance) { document.documentElement.style.setProperty('--realm-accent',accents[value.accent]); document.documentElement.style.setProperty('--realm-logo',accents[value.logo]) }
+export function applyAppearance(value: Appearance) {
+  const root = document.documentElement
+  const isLight = root.getAttribute('data-theme') === 'light'
+  root.style.setProperty('--realm-accent', isLight && value.accent === 'obsidian' ? '#202020' : accents[value.accent])
+  if (isLight) root.style.setProperty('--realm-on-accent', value.accent === 'obsidian' ? '#ffffff' : '#101115')
+  root.style.setProperty('--realm-logo', isLight && (value.logo === 'mist' || value.logo === 'obsidian') ? '#202020' : accents[value.logo])
+}

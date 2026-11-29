@@ -1,4 +1,4 @@
-type Name = 'home' | 'chat' | 'person' | 'profile' | 'settings' | 'more' | 'book' | 'link' | 'refresh' | 'people' | 'avatar' | 'studio' | 'arrow' | 'check' | 'back' | 'sparkle' | 'shuffle' | 'hall' | 'search' | 'plus' | 'compass' | 'sun' | 'shield' | 'close' | 'pencil' | 'edit'
+type Name = 'home' | 'chat' | 'person' | 'profile' | 'settings' | 'more' | 'book' | 'link' | 'refresh' | 'people' | 'avatar' | 'studio' | 'arrow' | 'check' | 'back' | 'sparkle' | 'shuffle' | 'hall' | 'search' | 'plus' | 'compass' | 'sun' | 'shield' | 'close' | 'pencil' | 'edit' | 'eye' | 'eyeOff' | 'alert'
 const paths: Record<Name, string> = {
  close:'M6 6l12 12M18 6 6 18',
  pencil: 'M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Zm-2 2 4 4',
@@ -24,5 +24,8 @@ const paths: Record<Name, string> = {
  arrow: 'M5 12h14m-6-6 6 6-6 6', check: 'm5 12 4 4L19 6', back: 'M19 12H5m6-6-6 6 6 6',
  sparkle: 'm12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3ZM5 17l.8 2.2L8 20l-2.2.8L5 23l-.8-2.2L2 20l2.2-.8L5 17Zm14-14 .7 1.8L21.5 5.5 19.7 6.2 19 8l-.7-1.8L16.5 5.5l1.8-.7L19 3Z',
  shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+ eye: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+ eyeOff: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a18.5 18.5 0 0 1-4.3 5.2M6.6 6.6A18.5 18.5 0 0 0 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1',
+ alert: 'M12 9v4m0 4h.01M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
 }
 export function Icon({ name }: { name: Name }) { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg> }

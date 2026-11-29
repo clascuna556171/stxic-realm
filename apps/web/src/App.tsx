@@ -21,9 +21,55 @@ function TrashIcon({size=16}:{size?:number}){
 }
 
 function SignIn() {
-  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
-  async function submit(e: FormEvent) { e.preventDefault(); if (!client) return; setBusy(true); setError(''); const result = await client.auth.signInWithPassword({ email, password }); setBusy(false); if (result.error) setError(result.error.message) }
-  return <main className="login"><div className="login-brand"><Brand /></div><div className="login-layout"><section className="login-introduction"><h1>Familiar faces.<br/>A space of your own.</h1><p>Pick up a conversation. Settle into your room. Make yourself at home.</p><div className="login-room-scene"><RoomArtwork/><div className="login-room-caption"><span>A first look inside Realm</span><a href="/?room-preview">Explore the room <Icon name="arrow"/></a></div></div></section><section className="login-panel"><h2>Welcome back.</h2><p>Sign in to your Realm account.</p><form onSubmit={submit}><label>Email<input type="email" autoComplete="email" placeholder="you@example.com" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete="current-password" placeholder="Your password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p role="alert" className="error">{error}</p>}<button className="primary" disabled={busy}>{busy?'Signing in…':'Sign in to Realm'}<Icon name="arrow"/></button></form><a className="login-recovery" href="/auth/recover">Forgot your password?</a><p className="note">Need an account? Your Realm administrator can help you get access.</p><a className="login-avatar-link" href="/?appearance"><PixelCharacter value={readAppearance()} portrait/><span>Find your look.<br/>Try the character studio</span><Icon name="arrow"/></a><a className="login-hall-link" href="/?hall-preview"><Icon name="hall"/>Explore the Server Halls <Icon name="arrow"/></a><a className="mobile-room-link" href="/?room-preview">Explore the local room <Icon name="arrow"/></a></section></div><p className="login-footer"><span>People, spaces, and the things in between.</span><span>STXIC Realm · Early preview</span></p></main>
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [showPassword, setShowPassword] = useState(false); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
+  async function submit(e: FormEvent) { e.preventDefault(); if (!client) { setError('Account services are unavailable in this local preview.'); return } setBusy(true); setError(''); const result = await client.auth.signInWithPassword({ email: email.trim(), password }); setBusy(false); if (result.error) setError(result.error.message) }
+  return <main className="login">
+   <div className="login-brand"><Brand /></div>
+   <div className="login-layout">
+    <section className="login-introduction">
+     <h1>Familiar faces.<br/>A space of your own.</h1>
+     <p>Pick up a conversation. Settle into your room. Make yourself at home.</p>
+     <div className="login-room-scene">
+      <RoomArtwork/>
+      <div className="login-room-caption"><span>A first look inside Realm</span><a href="/?room-preview">Explore the room <Icon name="arrow"/></a></div>
+     </div>
+    </section>
+    <section className="login-panel" aria-labelledby="login-heading">
+     <div className="login-panel-head">
+      <h2 id="login-heading">Welcome back.</h2>
+      <p>Sign in to your Realm account.</p>
+     </div>
+     <form onSubmit={submit}>
+      <label className="login-field">
+       <span>Email</span>
+       <input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" required value={email} onChange={e=>{setEmail(e.target.value);if(error)setError('')}}/>
+      </label>
+      <div className="login-field">
+       <div className="login-field-head">
+        <label htmlFor="login-password">Password</label>
+        <a className="login-recovery" href="/auth/recover">Forgot your password?</a>
+       </div>
+       <div className="login-password-wrap">
+        <input id="login-password" type={showPassword?'text':'password'} autoComplete="current-password" placeholder="Your password" required value={password} onChange={e=>{setPassword(e.target.value);if(error)setError('')}}/>
+        <button type="button" className="login-password-toggle" aria-label={showPassword?'Hide password':'Show password'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>
+         <Icon name={showPassword?'eyeOff':'eye'}/>
+        </button>
+       </div>
+      </div>
+      {error&&<p role="alert" className="login-error"><Icon name="alert"/><span>{error}</span></p>}
+      {!client&&!error&&<p role="status" className="login-status">Local preview mode — sign-in requires a configured backend.</p>}
+      <button className="primary" disabled={busy||!client}>{busy?'Signing in…':'Sign in to Realm'}<Icon name="arrow"/></button>
+     </form>
+     <p className="note">Need an account? Your Realm administrator can help you get access.</p>
+     <div className="login-destinations" aria-label="Explore Realm previews">
+      <a className="login-avatar-link login-dest-card" href="/?appearance"><PixelCharacter value={readAppearance()} portrait/><span><strong>Find your look</strong><small>Try the character studio</small></span><Icon name="arrow"/></a>
+      <a className="login-hall-link login-dest-card" href="/?hall-preview"><span className="login-link-icon" aria-hidden="true"><Icon name="hall"/></span><span><strong>Explore the Server Halls</strong><small>Tour the pixel gathering hall</small></span><Icon name="arrow"/></a>
+      <a className="mobile-room-link login-dest-card" href="/?room-preview"><span className="login-link-icon" aria-hidden="true"><Icon name="home"/></span><span><strong>Explore the room</strong><small>Walk around the starter room</small></span><Icon name="arrow"/></a>
+     </div>
+    </section>
+   </div>
+   <p className="login-footer"><span>People, spaces, and the things in between.</span><span>STXIC Realm · Early preview</span></p>
+  </main>
 }
 function Chat({session}:{session:Session}){
  const account=useAccount(),[spaces,setSpaces]=useState<Space[]>([]),[spaceId,setSpaceId]=useState(''),[channels,setChannels]=useState<Channel[]>([]),[selected,setSelected]=useState(''),[counts,setCounts]=useState<Record<string,number>>({}),[error,setError]=useState(''),[loading,setLoading]=useState(true)

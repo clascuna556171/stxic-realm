@@ -30,10 +30,7 @@ body { background: var(--realm-bg); }
 ::selection { background: var(--realm-paper); color: var(--realm-on-accent); }
 * { scrollbar-color: #4c5a6d #151b24; scrollbar-width: thin; }
 input, textarea { caret-color: var(--realm-accent); }
-.login-hall-link { display: flex; align-items: center; gap: 10px; margin-top: 24px; min-height: 44px; font-size: 12px; color: var(--realm-muted); text-decoration: none; }
-.login-hall-link > svg { width: 18px; height: 18px; }
-.login-hall-link > svg:last-child { margin-left: auto; width: 14px; }
-.login-hall-link:hover { color: #d6f5e9; text-decoration: underline; }
+.login-hall-link > svg:last-child { margin-left: auto; }
 .room-app .room-layout, .appearance-grid { border-color: var(--realm-line); background: var(--realm-surface); }
 .room-app .room-canvas-frame { background: var(--realm-bg); }
 .room-app .room-inspector, .appearance-preview { background: var(--realm-bg); border-color: var(--realm-line); }

@@ -247,10 +247,25 @@ export function applyTheme(themeId: string) {
     if (theme.category === 'default') {
       try {
         const userAppearance = readAppearance()
-        if (userAppearance?.accent && accents[userAppearance.accent]) {
-          root.style.setProperty('--realm-accent', accents[userAppearance.accent])
+        if (theme.colorScheme === 'light') {
+          if (userAppearance?.accent && userAppearance.accent !== 'obsidian' && accents[userAppearance.accent]) {
+            root.style.setProperty('--realm-accent', accents[userAppearance.accent])
+            root.style.setProperty('--realm-on-accent', '#101115')
+          }
+          if (userAppearance?.logo && accents[userAppearance.logo]) {
+            root.style.setProperty('--realm-logo', userAppearance.logo === 'mist' || userAppearance.logo === 'obsidian' ? '#202020' : accents[userAppearance.logo])
+          }
+        } else {
+          if (userAppearance?.accent && accents[userAppearance.accent]) {
+            root.style.setProperty('--realm-accent', accents[userAppearance.accent])
+          }
+          if (userAppearance?.logo && accents[userAppearance.logo]) {
+            root.style.setProperty('--realm-logo', accents[userAppearance.logo])
+          }
         }
       } catch {}
+    } else if (theme.variables['--realm-text']) {
+      root.style.setProperty('--realm-logo', theme.variables['--realm-text'])
     }
     void root.offsetHeight
   } finally {
